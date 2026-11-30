@@ -27,6 +27,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - Refactor CMake build system with JRL CMake Modules v2 ([#794](https://github.com/coal-library/coal/pull/794))
 - Added a specialized, exact capsule-box distance replacing GJK/EPA for this pair (about 10x faster) ([#905](https://github.com/coal-library/coal/pull/905)).
 - Closed-form `computeBV<RSS, S>` and `computeBV<OBBRSS, S>` for `Box`, `Sphere`, `Capsule` and `Cylinder`, instead of fitting the shape bounding vertices at each mesh–shape collision ([#909](https://github.com/coal-library/coal/pull/909))
+- Added `COAL_BUILD_WITH_UBSAN` CMake option, default `OFF`, which builds the library, the unit tests and the benchmarks with the UndefinedBehaviorSanitizer, and the matching `all-ubsan` and `all-clang-ubsan` pixi environments
 
 ### Removed
 - Remove direct dependency to ([#744](https://github.com/coal-library/coal/pull/744)):
