@@ -113,6 +113,7 @@ configure = { cmd = [
   "-DBUILD_TESTING=ON",
   "-DCOAL_ENABLE_LOGGING=$COAL_ENABLE_LOGGING",
   "-DCOAL_BUILD_WITH_TRACY=$COAL_BUILD_WITH_TRACY",
+  "-DCOAL_BUILD_WITH_UBSAN=$COAL_BUILD_WITH_UBSAN",
   "-DBUILD_DOCUMENTATION=ON",
   "-DINSTALL_DOCUMENTATION=ON",
   "-DENABLE_PYTHON_DOXYGEN_AUTODOC=ON",
@@ -191,6 +192,10 @@ activation = { env = { COAL_ENABLE_LOGGING = "ON" } }
 dependencies = { tracy-profiler = ">=0.7.7" }
 activation = { env = { COAL_BUILD_WITH_TRACY = "ON" } }
 
+# UndefinedBehaviorSanitizer (UBSan) support
+[feature.ubsan]
+activation = { env = { COAL_BUILD_WITH_UBSAN = "ON", COAL_BUILD_TYPE = "Debug" } }
+
 [feature.python-latest.dependencies]
 python = "3.14.*"
 
@@ -261,6 +266,13 @@ all-tracy = { features = [
   "octomap",
   "python-latest",
 ], solve-group = "python-latest" }
+all-ubsan = { features = [
+  "logging",
+  "ubsan",
+  "qhull",
+  "octomap",
+  "python-latest",
+], solve-group = "python-latest" }
 # No solve-group, because boost.python will be legacy
 all-boost-python = { features = [
   "logging",
@@ -280,6 +292,14 @@ all-clang = { features = [
   "qhull",
   "octomap",
   "clang",
+  "python-latest",
+], solve-group = "python-latest" }
+all-clang-ubsan = { features = [
+  "logging",
+  "qhull",
+  "octomap",
+  "clang",
+  "ubsan",
   "python-latest",
 ], solve-group = "python-latest" }
 all-clang-cl = { features = [
