@@ -31,6 +31,8 @@ The pixi manifest contains many environments. The most common ones are:
 - **default**: core coal and Python bindings with nanobind
 - **all**: all coal features and Python bindings with nanobind
 - **all-boost-python**: all coal features and Python bindings with Boost.Python
+- **all-ubsan**: all coal features, built with the UndefinedBehaviorSanitizer, with GCC
+- **all-clang-ubsan**: all coal features, built with the UndefinedBehaviorSanitizer, with Clang
 
 To activate a specific environment, run:
 
