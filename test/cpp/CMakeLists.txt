@@ -11,6 +11,13 @@ function(coal_add_test test_name)
     coal-test-${test_name}
     PROPERTIES WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}
   )
+  if(COAL_BUILD_WITH_UBSAN)
+    # Print a stack trace and turn any reported undefined behaviour into a test failure.
+    set_tests_properties(
+      coal-test-${test_name}
+      PROPERTIES ENVIRONMENT "UBSAN_OPTIONS=print_stacktrace=1:halt_on_error=1"
+    )
+  endif()
   if(ARGN)
     set_tests_properties(coal-test-${test_name} PROPERTIES ${ARGN})
   endif()

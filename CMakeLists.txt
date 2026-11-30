@@ -78,6 +78,11 @@ jrl_option(
   OFF
 )
 jrl_option(
+  COAL_BUILD_WITH_UBSAN
+  "Build with the UndefinedBehaviorSanitizer (UBSan), for the library, the unit tests and the benchmarks (Clang/GCC only)"
+  OFF
+)
+jrl_option(
   COAL_BUILD_WITH_OCTOMAP
   "Build with Octomap support"
   OFF
@@ -216,6 +221,25 @@ target_include_directories(
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
     $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>
 )
+
+# UndefinedBehaviorSanitizer (UBSan): Add compilation flags to the library so it
+# will be forwarded to tests, benchmarks and Python bindings.
+# Only work with Clang and GCC.
+if(COAL_BUILD_WITH_UBSAN)
+  jrl_get_cxx_compiler_id(cxx_compiler_id)
+  if(NOT cxx_compiler_id MATCHES "^(GNU|Clang)$")
+    message(
+      FATAL_ERROR
+      "[coal] UBSan is not supported by the C++ compiler '${cxx_compiler_id}'"
+    )
+  else()
+    message(STATUS "[coal] Building with the UndefinedBehaviorSanitizer (UBSan)")
+    add_library(coal-sanitizers INTERFACE)
+    target_compile_options(coal-sanitizers INTERFACE -fsanitize=undefined)
+    target_link_options(coal-sanitizers INTERFACE -fsanitize=undefined)
+    target_link_libraries(coal PUBLIC $<BUILD_INTERFACE:coal-sanitizers>)
+  endif()
+endif()
 
 # boost::span requires Boost >= 1.78.0.
 # On Ubuntu 22.04 the system Boost is 1.74 and is too old.
