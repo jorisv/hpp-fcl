@@ -276,7 +276,7 @@ void getShapeSupport(const Cylinder* cylinder, const Vec3s& dir, Vec3s& support,
   Scalar r = cylinder->radius;
 
   const bool dir_is_aligned_with_z = dir.head<2>().isZero(dummy_precision);
-  if (dir_is_aligned_with_z) half_h *= inflate;
+  // if (dir_is_aligned_with_z) half_h *= inflate;
 
   if (dir[2] > dummy_precision) {
     support[2] = half_h;
@@ -284,7 +284,7 @@ void getShapeSupport(const Cylinder* cylinder, const Vec3s& dir, Vec3s& support,
     support[2] = -half_h;
   } else {
     support[2] = 0;
-    r *= inflate;
+    // r *= inflate;
   }
 
   if (dir_is_aligned_with_z) {

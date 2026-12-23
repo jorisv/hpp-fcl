@@ -31,6 +31,7 @@ if(NOT BUILD_STANDALONE_PYTHON_INTERFACE)
 
   add_coal_test(math math.cpp)
 
+  add_coal_test(inflate_sweep inflate_sweep.cpp)
   add_coal_test(collision collision.cpp)
   add_coal_test(contact_patch contact_patch.cpp)
   add_coal_test(distance distance.cpp)
