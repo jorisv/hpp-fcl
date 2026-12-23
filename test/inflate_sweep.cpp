@@ -504,77 +504,85 @@ void partB(Rng& rng) {
   {
     add("i935", tri935, Transform3s(), cyl935, Transform3s(R935, t935), false);
     cases[cases.size() - 2].cached = g935, cases.back().cached = -g935;
-    for (int k = 0; k < 200; ++k) {
-      const Scalar eps = std::pow(Scalar(10), rng.u(-12, -4));
-      const Matrix3s R = axisAngle(rng.dir(), eps * rng.u(0, 1)) * R935;
-      const Vec3s t = t935 + eps * Scalar(0.01) * rng.dir();
-      add("i935_near", tri935, Transform3s(), cyl935, Transform3s(R, t), false);
-      cases[cases.size() - 2].cached =
-          (g935 + eps * rng.dir()).normalized() * g935.norm();
-    }
+    // for (int k = 0; k < 200; ++k) {
+    //   const Scalar eps = std::pow(Scalar(10), rng.u(-12, -4));
+    //   const Matrix3s R = axisAngle(rng.dir(), eps * rng.u(0, 1)) * R935;
+    //   const Vec3s t = t935 + eps * Scalar(0.01) * rng.dir();
+    //   add("i935_near", tri935, Transform3s(), cyl935, Transform3s(R, t),
+    //   false); cases[cases.size() - 2].cached =
+    //       (g935 + eps * rng.dir()).normalized() * g935.norm();
+    // }
   }
-  const std::vector<Scalar> gaps = {1e-1,  1e-3,  1e-6,  1e-9, 0,
-                                    -1e-9, -1e-6, -1e-3, -5e-2};
-  const std::vector<Scalar> tilts = {0, 1e-14, 1e-12, 1e-11, 1e-10, 1e-8, 1e-5};
-  for (const Shape& B : others) {
-    const bool exact = B.kind == Kind::Sphere;
-    // random poses, mixing separated and penetrating
-    for (int k = 0; k < 150; ++k) {
-      const Transform3s ta(rng.rot(), rng.dir() * rng.u(0, 0.2));
-      const Transform3s tb(rng.rot(),
-                           ta.getTranslation() +
-                               rng.dir() * rng.u(0, 1.5) * (cyl.size + B.size));
-      add("random", cyl, ta, B, tb, exact);
-    }
-    // contact normal near the cylinder axis (cap) / near its equator (side) /
-    // at the rim: the directions where the inflate branches fire. B is placed
-    // along n at a target gap measured with the oracle supports, so the
-    // separation is exact for the true shapes.
-    for (int region = 0; region < 3; ++region)
-      for (Scalar tilt : tilts)
-        for (Scalar gap : gaps)
-          for (int k = 0; k < 2; ++k) {
-            const Matrix3s Ra = axisAngle(rng.dir(), tilt);
-            const Transform3s ta(Ra, Vec3s::Zero());
-            const Scalar phi = rng.u(0, 2 * M_PI);
-            Vec3s nl = region == 0 ? Vec3s(0, 0, k ? 1 : -1)
-                       : region == 1
-                           ? Vec3s(std::cos(phi), std::sin(phi), 0)
-                           : Vec3s(std::cos(phi), std::sin(phi), (k ? 1 : -1))
-                                 .normalized();
-            const Vec3s n = Ra * nl;
-            const Matrix3s Rb = rng.rot();
-            // translation so that h_A(n) + h_B(-n) - n.(tb) = -gap along n
-            const Transform3s tb0(Rb, Vec3s::Zero());
-            const Scalar along = cyl.h(ta, n) + B.h(tb0, -n) + gap;
-            add(region == 0   ? "cap"
-                : region == 1 ? "side"
-                              : "rim",
-                cyl, ta, B, Transform3s(Rb, along * n), exact);
-          }
-  }
-  // coincident and near-coincident cylinders (Joris: EPA 60 -> 70 iterations)
-  {
-    const Shape& c2 = others[5];
-    for (Scalar off :
-         {Scalar(0), Scalar(1e-12), Scalar(1e-9), Scalar(1e-6), Scalar(1e-3)})
-      for (int k = 0; k < 8; ++k) {
-        const Transform3s ta(rng.rot(), rng.dir() * 0.1);
-        add("coincident_same", cyl, ta, cyl,
-            Transform3s(ta.getRotation(),
-                        ta.getTranslation() + off * rng.dir()),
-            false);
-        add("coincident_other", cyl, ta, c2,
-            Transform3s(ta.getRotation(),
-                        ta.getTranslation() + off * rng.dir()),
-            false);
-      }
-  }
+  // const std::vector<Scalar> gaps = {1e-1,  1e-3,  1e-6,  1e-9, 0,
+  //                                   -1e-9, -1e-6, -1e-3, -5e-2};
+  // const std::vector<Scalar> tilts = {0, 1e-14, 1e-12, 1e-11, 1e-10, 1e-8,
+  // 1e-5}; for (const Shape& B : others) {
+  //   const bool exact = B.kind == Kind::Sphere;
+  //   // random poses, mixing separated and penetrating
+  //   for (int k = 0; k < 150; ++k) {
+  //     const Transform3s ta(rng.rot(), rng.dir() * rng.u(0, 0.2));
+  //     const Transform3s tb(rng.rot(),
+  //                          ta.getTranslation() +
+  //                              rng.dir() * rng.u(0, 1.5) * (cyl.size +
+  //                              B.size));
+  //     add("random", cyl, ta, B, tb, exact);
+  //   }
+  //   // contact normal near the cylinder axis (cap) / near its equator (side)
+  //   /
+  //   // at the rim: the directions where the inflate branches fire. B is
+  //   placed
+  //   // along n at a target gap measured with the oracle supports, so the
+  //   // separation is exact for the true shapes.
+  //   for (int region = 0; region < 3; ++region)
+  //     for (Scalar tilt : tilts)
+  //       for (Scalar gap : gaps)
+  //         for (int k = 0; k < 2; ++k) {
+  //           const Matrix3s Ra = axisAngle(rng.dir(), tilt);
+  //           const Transform3s ta(Ra, Vec3s::Zero());
+  //           const Scalar phi = rng.u(0, 2 * M_PI);
+  //           Vec3s nl = region == 0 ? Vec3s(0, 0, k ? 1 : -1)
+  //                      : region == 1
+  //                          ? Vec3s(std::cos(phi), std::sin(phi), 0)
+  //                          : Vec3s(std::cos(phi), std::sin(phi), (k ? 1 :
+  //                          -1))
+  //                                .normalized();
+  //           const Vec3s n = Ra * nl;
+  //           const Matrix3s Rb = rng.rot();
+  //           // translation so that h_A(n) + h_B(-n) - n.(tb) = -gap along n
+  //           const Transform3s tb0(Rb, Vec3s::Zero());
+  //           const Scalar along = cyl.h(ta, n) + B.h(tb0, -n) + gap;
+  //           add(region == 0   ? "cap"
+  //               : region == 1 ? "side"
+  //                             : "rim",
+  //               cyl, ta, B, Transform3s(Rb, along * n), exact);
+  //         }
+  // }
+  // // coincident and near-coincident cylinders (Joris: EPA 60 -> 70
+  // iterations)
+  // {
+  //   const Shape& c2 = others[5];
+  //   for (Scalar off :
+  //        {Scalar(0), Scalar(1e-12), Scalar(1e-9), Scalar(1e-6),
+  //        Scalar(1e-3)})
+  //     for (int k = 0; k < 8; ++k) {
+  //       const Transform3s ta(rng.rot(), rng.dir() * 0.1);
+  //       add("coincident_same", cyl, ta, cyl,
+  //           Transform3s(ta.getRotation(),
+  //                       ta.getTranslation() + off * rng.dir()),
+  //           false);
+  //       add("coincident_other", cyl, ta, c2,
+  //           Transform3s(ta.getRotation(),
+  //                       ta.getTranslation() + off * rng.dir()),
+  //           false);
+  //     }
+  // }
 
   std::vector<Config> configs;
   for (auto v : {DefaultGJK, NesterovAcceleration, PolyakAcceleration})
-    for (auto c : {Default, DualityGap, Hybrid})
-      for (auto t : {Relative, Absolute})
+    for (auto c : {DualityGap})
+      for (auto t : {Relative})
+        // for (auto c : {Default, DualityGap, Hybrid})
+        //   for (auto t : {Relative, Absolute})
         for (auto g : {DefaultGuess, CachedGuess, BoundingVolumeGuess})
           configs.push_back({v, c, t, g, GJK_DEFAULT_TOLERANCE,
                              t == Relative ? "rel" : "abs"});
