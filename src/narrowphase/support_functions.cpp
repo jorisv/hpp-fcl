@@ -280,11 +280,14 @@ void getShapeSupport(const Cylinder* cylinder, const Vec3s& dir, Vec3s& support,
 
   if (dir[2] > dummy_precision) {
     support[2] = half_h;
+    std::cout << "cylinder: up" << std::endl;
   } else if (dir[2] < -dummy_precision) {
     support[2] = -half_h;
+    std::cout << "cylinder: down" << std::endl;
   } else {
     support[2] = 0;
     r *= inflate;
+    std::cout << "cylinder: center (inflated)" << std::endl;
   }
 
   if (dir_is_aligned_with_z) {

@@ -45,6 +45,7 @@
 
 #include "coal/tracy.hh"
 
+#include <iomanip>
 namespace coal {
 
 namespace details {
@@ -224,11 +225,17 @@ GJK::Status GJK::evaluate(const MinkowskiDiff& shape_, const Vec3ps& guess,
   Vec3ps y;
   SolverScalar momentum;
   bool normalize_support_direction = shape->normalize_support_direction;
+  std::cout << "GJK init:" << iterations << std::endl;
+  std::cout << std::setprecision(12) << "w: " << w.transpose() << std::endl;
+  std::cout << std::setprecision(12) << "dir: " << dir.transpose() << std::endl;
+  std::cout << std::setprecision(12) << "ray: " << ray.transpose() << std::endl;
+  std::cout << std::endl;
   do {
     vertex_id_t next = (vertex_id_t)(1 - current);
     Simplex& curr_simplex = simplices[current];
     Simplex& next_simplex = simplices[next];
 
+    std::cout << "GJK iteration:" << iterations << std::endl;
     // check A: when origin is near the existing simplex, stop
     if (rl < tolerance)  // mean origin is near the face of original simplex,
                          // return touch
@@ -283,6 +290,8 @@ GJK::Status GJK::evaluate(const MinkowskiDiff& shape_, const Vec3ps& guess,
       default:
         COAL_THROW_PRETTY("Invalid momentum variant.", std::logic_error);
     }
+    std::cout << std::setprecision(12) << "dir: " << dir.transpose()
+              << std::endl;
 
     // see below, ray points away from origin
     appendVertex(curr_simplex, -dir, support_hint);
@@ -290,7 +299,7 @@ GJK::Status GJK::evaluate(const MinkowskiDiff& shape_, const Vec3ps& guess,
     // check removed (by ?): when the new support point is close to previous
     // support points, stop (as the new simplex is degenerated)
     w = curr_simplex.vertex[curr_simplex.rank - 1]->w;
-
+    std::cout << std::setprecision(12) << "w: " << w.transpose() << std::endl;
     // check B: no collision if omega > 0
     SolverScalar omega = dir.dot(w) / dir.norm();
     if (omega > upper_bound) {
@@ -329,6 +338,7 @@ GJK::Status GJK::evaluate(const MinkowskiDiff& shape_, const Vec3ps& guess,
       } else {
         status = NoCollision;
       }
+      std::cout << "exit on Check C" << std::endl;
       break;
     }
 
@@ -355,9 +365,16 @@ GJK::Status GJK::evaluate(const MinkowskiDiff& shape_, const Vec3ps& guess,
       default:
         COAL_THROW_PRETTY("Invalid simplex rank", std::logic_error);
     }
+    std::cout << std::setprecision(12) << "ray: " << ray.transpose()
+              << std::endl;
     assert(nfree + next_simplex.rank == 4);
     current = next;
-    rl = ray.norm();
+    auto new_rl = ray.norm();
+    std::cout << std::setprecision(12) << "rl diff: " << (rl - new_rl)
+              << std::endl;
+    rl = new_rl;
+    std::cout << std::setprecision(12) << "rl: " << rl << std::endl;
+    std::cout << std::endl;
     if (inside || rl == 0) {
       status = Collision;
       // GJK is not enough to recover the penetration depth, hence we ignore the
@@ -384,6 +401,12 @@ bool GJK::checkConvergence(const Vec3ps& w, const SolverScalar& rl,
   //  x^k is the current iterate (x^k = `ray` in the code).
   // Each criterion provides a different guarantee on the distance to the
   // optimal solution.
+  {
+    alpha = std::max(alpha, omega);
+    const SolverScalar diff = rl - alpha;
+    std::cout << std::setprecision(12) << "default convergence: "
+              << (diff - (tolerance + tolerance * rl)) << std::endl;
+  }
   switch (convergence_criterion) {
     case Default: {
       // alpha is the distance to the best separating hyperplane found so far
@@ -396,6 +419,11 @@ bool GJK::checkConvergence(const Vec3ps& w, const SolverScalar& rl,
     case DualityGap: {
       // ||x^* - x^k||^2 <= diff
       const SolverScalar diff = 2 * ray.dot(ray - w);
+      std::cout << std::setprecision(12)
+                << "abs duality gap convergence: " << (diff - tolerance)
+                << std::endl;
+      std::cout << std::setprecision(12) << "rel duality gap convergence: "
+                << ((diff / tolerance * rl) - tolerance * rl) << std::endl;
       switch (convergence_criterion_type) {
         case Absolute:
           return ((diff - tolerance) <= 0);
