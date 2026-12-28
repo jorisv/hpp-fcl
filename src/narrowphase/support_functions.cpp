@@ -266,7 +266,7 @@ getShapeSupportTplInstantiation(Cone);
 template <int _SupportOptions>
 void getShapeSupport(const Cylinder* cylinder, const Vec3s& dir, Vec3s& support,
                      int& /*unused*/, ShapeSupportData& /*unused*/) {
-  static const Scalar dummy_precision =
+  constexpr Scalar dummy_precision =
       Eigen::NumTraits<Scalar>::dummy_precision();
 
   // The inflate value is simply to make the specialized functions with cylinder
@@ -276,18 +276,18 @@ void getShapeSupport(const Cylinder* cylinder, const Vec3s& dir, Vec3s& support,
   Scalar r = cylinder->radius;
 
   const bool dir_is_aligned_with_z = dir.head<2>().isZero(dummy_precision);
-  if (dir_is_aligned_with_z) half_h *= inflate;
+  if (dir_is_aligned_with_z) {
+    // half_h *= inflate;
+    std::cout << "cylinder: aligned with z" << std::endl;
+  }
 
   if (dir[2] > dummy_precision) {
     support[2] = half_h;
     std::cout << "cylinder: up" << std::endl;
-  } else if (dir[2] < -dummy_precision) {
+  } else {
+    // half_h *= inflate;
     support[2] = -half_h;
     std::cout << "cylinder: down" << std::endl;
-  } else {
-    support[2] = 0;
-    r *= inflate;
-    std::cout << "cylinder: center (inflated)" << std::endl;
   }
 
   if (dir_is_aligned_with_z) {
